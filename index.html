@@ -1,0 +1,956 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#fffaf4">
+
+    <title>Briefly AI | Intelligent Text Summarizer</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #f58a38;
+            --primary-dark: #e87522;
+            --cream: #fffaf4;
+            --surface: #ffffff;
+            --text: #252525;
+            --muted: #858585;
+            --border: #eee7df;
+            --soft-orange: #fff0df;
+            --green: #16865c;
+            --shadow: 0 12px 45px rgba(64, 44, 23, 0.07);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--cream);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        button, textarea {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .navbar {
+            height: 76px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 8%;
+            border-bottom: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(14px);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            font-family: 'Manrope', sans-serif;
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            color: white;
+            font-size: 20px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #ffae62, #ed7729);
+            box-shadow: 0 5px 15px #f58a3840;
+        }
+
+        .brand span {
+            color: var(--primary-dark);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #20b77a;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 66px 20px 38px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            border-radius: 30px;
+            background: var(--soft-orange);
+            color: #c66b24;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            font-family: 'Manrope', sans-serif;
+            font-size: clamp(34px, 5vw, 53px);
+            line-height: 1.15;
+            letter-spacing: -2.5px;
+            margin: 22px 0 14px;
+        }
+
+        .hero h1 span {
+            color: var(--primary);
+        }
+
+        .hero p {
+            max-width: 570px;
+            margin: auto;
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        .workspace {
+            max-width: 1100px;
+            margin: 0 auto 70px;
+            padding: 0 24px;
+        }
+
+        .workspace-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .workspace-header h2 {
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .workspace-header p {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .editor-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: border-color .25s, transform .25s;
+        }
+
+        .panel:hover {
+            border-color: #f4c79f;
+        }
+
+        .panel-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 19px 21px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .panel-icon {
+            width: 32px;
+            height: 32px;
+            display: grid;
+            place-items: center;
+            background: var(--soft-orange);
+            border-radius: 9px;
+            color: var(--primary-dark);
+            font-size: 16px;
+        }
+
+        .panel-tag {
+            font-size: 11px;
+            color: var(--muted);
+            background: #f7f6f4;
+            padding: 6px 10px;
+            border-radius: 20px;
+        }
+
+        .input-area {
+            padding: 18px 20px 12px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 260px;
+            resize: vertical;
+            border: none;
+            outline: none;
+            color: var(--text);
+            font-size: 14px;
+            line-height: 1.8;
+            background: transparent;
+        }
+
+        textarea::placeholder {
+            color: #b3b0ad;
+        }
+
+        .input-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 13px 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .counter {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .text-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .text-btn {
+            background: none;
+            border: none;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .text-btn:hover {
+            color: var(--primary-dark);
+        }
+
+        .summary-content {
+            min-height: 300px;
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .empty-state {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            gap: 12px;
+        }
+
+        .empty-icon {
+            width: 62px;
+            height: 62px;
+            display: grid;
+            place-items: center;
+            border-radius: 19px;
+            background: var(--soft-orange);
+            color: var(--primary);
+            font-size: 27px;
+        }
+
+        .empty-state h3 {
+            font-size: 15px;
+        }
+
+        .empty-state p {
+            max-width: 230px;
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        #summary-text {
+            font-size: 14px;
+            line-height: 1.9;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            display: none;
+        }
+
+        .summary-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            margin-top: auto;
+            border-top: 1px solid var(--border);
+        }
+
+        .summary-label {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .copy-btn {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 12px;
+            background: white;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text);
+            transition: .2s;
+        }
+
+        .copy-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary-dark);
+        }
+
+        .copy-btn:disabled {
+            opacity: .4;
+            cursor: not-allowed;
+        }
+
+        .generate-row {
+            display: flex;
+            justify-content: center;
+            margin-top: 25px;
+        }
+
+        .generate-btn {
+            width: min(100%, 360px);
+            padding: 16px 25px;
+            border: none;
+            border-radius: 11px;
+            color: white;
+            background: linear-gradient(110deg, #f9a04e, #ed792d);
+            font-size: 14px;
+            font-weight: 700;
+            box-shadow: 0 7px 20px #f58a3838;
+            transition: transform .2s, box-shadow .2s;
+        }
+
+        .generate-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px #f58a3850;
+        }
+
+        .generate-btn:disabled {
+            opacity: .65;
+            cursor: not-allowed;
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            display: inline-block;
+            vertical-align: middle;
+            margin-right: 8px;
+            border: 2px solid #ffffff70;
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin .7s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .features {
+            max-width: 850px;
+            margin: 55px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .feature {
+            text-align: center;
+            padding: 17px 10px;
+        }
+
+        .feature-icon {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .feature h4 {
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .feature p {
+            font-size: 11px;
+            line-height: 1.6;
+            color: var(--muted);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 25px 15px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .footer strong {
+            color: var(--primary-dark);
+        }
+
+        .message {
+            font-size: 12px;
+            margin-top: 10px;
+            text-align: center;
+            color: #c45c36;
+        }
+
+        @media (max-width: 700px) {
+            .navbar {
+                padding: 0 20px;
+                height: 65px;
+            }
+
+            .hero {
+                padding: 48px 20px 30px;
+            }
+
+            .hero h1 {
+                letter-spacing: -1.5px;
+            }
+
+            .editor-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .workspace {
+                padding: 0 15px;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+                gap: 5px;
+            }
+
+            .nav-right {
+                font-size: 11px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="brand">
+            <div class="brand-icon">✦</div>
+            Briefly<span>AI</span>
+        </div>
+
+        <div class="nav-right">
+            <span><i class="status-dot"></i> AI Workspace</span>
+            <span>Powered by Transformers</span>
+        </div>
+    </nav>
+
+
+    <header class="hero">
+
+        <div class="eyebrow">
+            ✨ Intelligent Text Processing
+        </div>
+
+        <h1>
+            Less Reading.<br>
+            <span>More Understanding.</span>
+        </h1>
+
+        <p>
+            Transform lengthy documents into clear, meaningful
+            summaries using AI-powered natural language processing.
+            Save time and focus on what matters.
+        </p>
+
+    </header>
+
+
+    <main class="workspace">
+
+        <div class="workspace-header">
+            <h2>Your summarization workspace</h2>
+            <p>Simple. Intelligent. Efficient.</p>
+        </div>
+
+
+        <div class="editor-grid">
+
+            <!-- INPUT PANEL -->
+
+            <section class="panel">
+
+                <div class="panel-heading">
+
+                    <div class="panel-title">
+                        <div class="panel-icon">✎</div>
+                        Input Content
+                    </div>
+
+                    <span class="panel-tag">SOURCE TEXT</span>
+
+                </div>
+
+
+                <div class="input-area">
+
+                    <textarea
+                        id="dialogue-input"
+                        placeholder="Paste your article, document, research, or any lengthy text here..."
+                        aria-label="Text to summarize"
+                        maxlength="30000"
+                    ></textarea>
+
+                </div>
+
+
+                <div class="input-footer">
+
+                    <span class="counter" id="char-count">
+                        0 characters
+                    </span>
+
+                    <div class="text-actions">
+
+                        <button class="text-btn" id="sample-btn" type="button">
+                            Try sample
+                        </button>
+
+                        <button class="text-btn" id="clear-btn" type="button">
+                            Clear text
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- OUTPUT PANEL -->
+
+            <section class="panel">
+
+                <div class="panel-heading">
+
+                    <div class="panel-title">
+                        <div class="panel-icon">✦</div>
+                        AI Summary
+                    </div>
+
+                    <span class="panel-tag">GENERATED RESULT</span>
+
+                </div>
+
+
+                <div class="summary-content">
+
+                    <div class="empty-state" id="empty-state">
+
+                        <div class="empty-icon">✧</div>
+
+                        <h3>Your summary will appear here</h3>
+
+                        <p>
+                            Add your content and let AI extract
+                            the most important information for you.
+                        </p>
+
+                    </div>
+
+
+                    <p id="summary-text" aria-live="polite"></p>
+
+
+                    <div class="summary-footer">
+
+                        <span class="summary-label" id="summary-label">
+                            Waiting for content
+                        </span>
+
+                        <button
+                            class="copy-btn"
+                            id="copy-btn"
+                            type="button"
+                            disabled
+                        >
+                            Copy Summary
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </div>
+
+
+        <div class="generate-row">
+
+            <button class="generate-btn" id="generate-btn" type="button">
+                ✦ &nbsp; Generate AI Summary
+            </button>
+
+        </div>
+
+        <p class="message" id="message" role="alert"></p>
+
+    </main>
+
+
+    <section class="features">
+
+        <div class="feature">
+            <div class="feature-icon">⚡</div>
+            <h4>Save Time</h4>
+            <p>Understand lengthy content without reading every word.</p>
+        </div>
+
+        <div class="feature">
+            <div class="feature-icon">🧠</div>
+            <h4>AI Powered</h4>
+            <p>Leverage Transformer-based NLP technology.</p>
+        </div>
+
+        <div class="feature">
+            <div class="feature-icon">✧</div>
+            <h4>Simple Experience</h4>
+            <p>A clean workspace designed for focused reading.</p>
+        </div>
+
+    </section>
+
+
+    <footer class="footer">
+        Built with <strong>Python, FastAPI & Hugging Face Transformers</strong>
+        <br><br>
+        Briefly AI © 2026 | Intelligent Text Summarization
+    </footer>
+
+
+    <script>
+
+        // DOM Elements
+
+        const dialogueInput =
+            document.getElementById("dialogue-input");
+
+        const summaryText =
+            document.getElementById("summary-text");
+
+        const emptyState =
+            document.getElementById("empty-state");
+
+        const generateBtn =
+            document.getElementById("generate-btn");
+
+        const charCount =
+            document.getElementById("char-count");
+
+        const copyBtn =
+            document.getElementById("copy-btn");
+
+        const message =
+            document.getElementById("message");
+
+        const summaryLabel =
+            document.getElementById("summary-label");
+
+
+        // Character Counter
+
+        dialogueInput.addEventListener("input", () => {
+
+            const length = dialogueInput.value.length;
+
+            charCount.textContent =
+                `${length.toLocaleString()} / 30,000 characters`;
+
+        });
+
+
+        // Clear Input
+
+        document.getElementById("clear-btn")
+            .addEventListener("click", () => {
+
+                dialogueInput.value = "";
+
+                charCount.textContent = "0 / 30,000 characters";
+
+                resetSummary();
+
+                message.textContent = "";
+
+                dialogueInput.focus();
+
+            });
+
+
+        // Sample Text
+
+        document.getElementById("sample-btn")
+            .addEventListener("click", () => {
+
+                dialogueInput.value =
+                    `Artificial intelligence is transforming modern society by improving productivity, automating repetitive tasks, and enabling new discoveries in healthcare, education, and business. Machine learning allows computers to identify patterns from data and make predictions without being explicitly programmed for every individual task. However, AI also introduces challenges related to privacy, employment, bias, and accountability. Responsible development and human oversight are essential to ensure that these technologies benefit society.`;
+
+                dialogueInput.dispatchEvent(
+                    new Event("input")
+                );
+
+                dialogueInput.focus();
+
+            });
+
+
+        // Reset Summary
+
+        function resetSummary() {
+
+            summaryText.textContent = "";
+
+            summaryText.style.display = "none";
+
+            emptyState.style.display = "flex";
+
+            copyBtn.disabled = true;
+
+            summaryLabel.textContent = "Waiting for content";
+
+        }
+
+
+        // Display Result
+
+        function showSummary(text) {
+
+            emptyState.style.display = "none";
+
+            summaryText.style.display = "block";
+
+            summaryText.textContent = text;
+
+            copyBtn.disabled = false;
+
+            summaryLabel.textContent = "✓ Summary generated";
+
+        }
+
+
+        // Generate Summary
+
+        generateBtn.addEventListener("click", async () => {
+
+            const dialogue = dialogueInput.value.trim();
+
+            message.textContent = "";
+
+            // Validate Input
+
+            if (!dialogue) {
+
+                message.textContent =
+                    "Please enter some content before generating a summary.";
+
+                dialogueInput.focus();
+
+                return;
+
+            }
+
+
+            // Loading State
+
+            generateBtn.disabled = true;
+
+            generateBtn.innerHTML =
+                '<span class="spinner"></span> Generating summary...';
+
+            emptyState.style.display = "none";
+
+            summaryText.style.display = "block";
+
+            summaryText.textContent =
+                "Analyzing your content and extracting key information...";
+
+            summaryLabel.textContent = "AI is processing";
+
+
+            try {
+
+                // FastAPI Request
+
+                const response = await fetch("/summarize/", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        dialogue: dialogue
+                    })
+
+                });
+
+
+                // Validate Server Response
+
+                if (!response.ok) {
+
+                    let errorMessage =
+                        `Server error (${response.status})`;
+
+                    try {
+                        const errorData = await response.json();
+
+                        errorMessage =
+                            errorData.detail || errorMessage;
+
+                    } catch (_) {}
+
+                    throw new Error(errorMessage);
+
+                }
+
+
+                // Parse JSON
+
+                const data = await response.json();
+
+
+                if (!data.summary) {
+
+                    throw new Error(
+                        "The server did not return a summary."
+                    );
+
+                }
+
+
+                // Display AI Summary
+
+                showSummary(data.summary);
+
+            }
+
+
+            catch (error) {
+
+                resetSummary();
+
+                message.textContent =
+                    error.message === "Failed to fetch"
+                    ? "Cannot connect to the server. Please check that FastAPI is running."
+                    : `Something went wrong: ${error.message}`;
+
+                summaryLabel.textContent = "Generation failed";
+
+            }
+
+
+            finally {
+
+                // Restore Button
+
+                generateBtn.disabled = false;
+
+                generateBtn.innerHTML =
+                    "✦ &nbsp; Generate AI Summary";
+
+            }
+
+        });
+
+
+        // Copy Summary
+
+        copyBtn.addEventListener("click", async () => {
+
+            const text = summaryText.textContent;
+
+            if (!text) return;
+
+            try {
+
+                await navigator.clipboard.writeText(text);
+
+                copyBtn.textContent = "✓ Copied!";
+
+                setTimeout(() => {
+                    copyBtn.textContent = "Copy Summary";
+                }, 1800);
+
+            }
+
+            catch (error) {
+
+                message.textContent =
+                    "Clipboard access failed. Please copy the text manually.";
+
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>
